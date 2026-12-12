@@ -1,8 +1,26 @@
-[{
-      "relation": ["delegate_permission/common.handle_all_urls"],
-      "target": {
-        "namespace": "android_app",
-        "package_name": "io.github.lopesfoxynet_blip.twa",
-        "sha256_cert_fingerprints": ["4D64:2F:6D:73:7B:AA:10:DF:8A:AF:48:25:C6:2E:1E:D3:3D:4D:88:BC:FE:11:5B:E0:80:B0:BD:F6:DE:1D:16"]
-      }
-    }]
+[
+  {
+    "relation": [
+      "delegate_permission/common.handle_all_urls"
+    ],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "io.github.lopesfoxynet_blip.veilleimmo",
+      "sha256_cert_fingerprints": [
+        "B0:3F:E6:F5:2D:E4:C1:FA:05:8F:67:6D:04:7E:1F:49:ED:07:73:B7:09:62:AF:34:4E:E6:28:8E:91:26:37:49"
+      ]
+    }
+  },
+  {
+    "relation": [
+      "delegate_permission/common.handle_all_urls"
+    ],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "io.github.lopesfoxynet_blip.twa",
+      "sha256_cert_fingerprints": [
+        "4D:64:2F:6D:73:7B:AA:10:DF:8A:AF:48:25:C6:2E:1E:D3:3D:4D:88:BC:FE:11:5B:E0:80:B0:BD:F6:DE:1D:16"
+      ]
+    }
+  }
+]
