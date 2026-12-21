@@ -20,6 +20,10 @@ h1{margin:0;font-size:22px;letter-spacing:-.4px}
 .filters{display:flex;gap:8px;padding:0 16px 12px;flex-wrap:wrap}
 select,input{background:#171C24;border:1px solid #232B36;color:#E8EDF4;border-radius:10px;padding:10px 11px;font-size:14px;outline:none}
 input{flex:1;min-width:130px}
+.cats{display:flex;gap:8px;padding:0 16px 10px;flex-wrap:wrap}
+.cat{font-family:inherit;font-size:12.5px;font-weight:600;background:#171C24;border:1px solid #232B36;color:#B9C5D4;border-radius:999px;padding:8px 13px;cursor:pointer}
+.cat.on{background:#4ADE80;border-color:#4ADE80;color:#0E1116}
+.cat em{font-style:normal;opacity:.72;margin-left:3px}
 #list{display:grid;grid-template-columns:1fr;gap:14px;padding:0 16px}
 @media(min-width:620px){#list{grid-template-columns:repeat(auto-fill,minmax(260px,1fr))}}
 .card{display:block;background:#171C24;border:1px solid #222A35;border-radius:16px;overflow:hidden;text-decoration:none;color:inherit}
@@ -33,25 +37,28 @@ input{flex:1;min-width:130px}
 .tags{display:flex;gap:5px;flex-wrap:wrap;margin-top:8px}
 .tag{font-size:10px;font-weight:700;padding:3px 6px;border-radius:6px;background:#4ADE80;color:#0E1116}
 .tag.warn{background:#F59E0B}
+.tag.new{background:#38BDF8;color:#06111E}
 .tag.dpe{background:#2A3441;color:#B9C5D4}
 .go{margin-top:10px;color:#4ADE80;font-size:12.5px;font-weight:600}
 .empty{color:#8B98A8;padding:30px;text-align:center;grid-column:1/-1}
 footer{color:#5D6B7C;font-size:11px;text-align:center;padding:18px}
 </style></head><body>
 <header><h1>Veille Immo</h1>
-<div class="sub" id="maj">Données du 14 décembre 2026 · 43 maisons avec piscine dans les 30 km autour de Brignoles</div>
+<div class="sub" id="maj">Données du 21 décembre 2026 · 46 maisons avec piscine dans les 30 km autour de Brignoles</div>
 <div class="kpis"><div class="kpi"><b id="k1">—</b><span>annonces</span></div><div class="kpi"><b id="k2">—</b><span>prix médian</span></div><div class="kpi"><b id="k3">—</b><span>moins cher</span></div><div class="kpi"><b id="k4">—</b><span>baisses</span></div></div></header>
+<div class="cats" id="cats" role="group" aria-label="Catégorie"><button type="button" class="cat on" data-cat="all" aria-pressed="true">Toutes <em id="cAll">0</em></button><button type="button" class="cat" data-cat="new" aria-pressed="false">Nouveautés <em id="cNew">0</em></button></div>
 <div class="filters"><input id="q" placeholder="Filtrer par commune…"><select id="tri"><option value="price">Prix croissant</option><option value="d">Distance</option><option value="land">Terrain</option><option value="drop">Baisse</option></select></div>
 <div id="list"></div>
 <footer>Appuyez sur une annonce pour ouvrir sa page d’origine.</footer>
 <script>
 let DATA = [];
+let CAT = 'all';
 const fmt = n => n.toLocaleString('fr-FR') + ' \u20AC';
 const esc = s => String(s).replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;');
 function render(){
   const q = (document.getElementById('q').value||'').toLowerCase();
   const tri = document.getElementById('tri').value;
-  let a = DATA.filter(x => x.city.toLowerCase().includes(q));
+  let a = DATA.filter(x => x.city.toLowerCase().includes(q) && (CAT==='all' || (CAT==='new' && x.new)));
   a.sort((x,y)=> tri==='price'? x.price-y.price : tri==='d'? x.d-y.d : tri==='land'? y.land-x.land : (y.drop||0)-(x.drop||0));
   const el = document.getElementById('list');
   if(!a.length){ el.innerHTML = '<div class="empty">Aucune annonce avec ce filtre.</div>'; return; }
@@ -63,15 +70,22 @@ function render(){
       + (x.drop>=5 ? '<span class="tag warn">-' + x.drop + '%</span>' : '') + '</div>'
       + '<div class="city">' + esc(x.city) + '</div>'
       + '<div class="meta">' + x.surf + ' m\u00B2 \u00B7 ' + x.beds + ' ch. \u00B7 ' + x.land.toLocaleString('fr-FR') + ' m\u00B2 \u00B7 ' + x.d + ' km</div>'
-      + '<div class="tags">' + (x.off ? '<span class="tag">sous offre</span>' : '') + (x.dpe ? '<span class="tag dpe">DPE ' + esc(x.dpe) + '</span>' : '') + (x.land>=2000 ? '<span class="tag dpe">grand terrain</span>' : '') + '</div>'
+      + '<div class="tags">' + (x.new ? '<span class="tag new">Nouveau</span>' : '') + (x.off ? '<span class="tag">sous offre</span>' : '') + (x.dpe ? '<span class="tag dpe">DPE ' + esc(x.dpe) + '</span>' : '') + (x.land>=2000 ? '<span class="tag dpe">grand terrain</span>' : '') + '</div>'
       + '<div class="go">Voir l\u2019annonce \u203A</div></div></a>';
   }).join('');
 }
 document.getElementById('q').addEventListener('input', render);
 document.getElementById('tri').addEventListener('change', render);
+document.querySelectorAll('#cats .cat').forEach(b => b.addEventListener('click', () => {
+  CAT = b.dataset.cat;
+  document.querySelectorAll('#cats .cat').forEach(x => { const on = x === b; x.classList.toggle('on', on); x.setAttribute('aria-pressed', on ? 'true' : 'false'); });
+  render();
+}));
 function boot(){
   const prices = DATA.map(x=>x.price).sort((a,b)=>a-b);
   document.getElementById('k1').textContent = DATA.length;
+  document.getElementById('cAll').textContent = DATA.length;
+  document.getElementById('cNew').textContent = DATA.filter(x=>x.new).length;
   if(prices.length){
     document.getElementById('k2').textContent = fmt(prices[Math.floor(prices.length/2)]);
     document.getElementById('k3').textContent = fmt(prices[0]);
@@ -82,7 +96,7 @@ function boot(){
 const bust = '?v=' + Date.now();
 fetch('data.json' + bust, {cache:'no-store'})
   .then(r => r.ok ? r.json() : Promise.reject(r.status))
-  .then(d => { DATA = d.items || d; if(d.maj){var el=document.getElementById('maj'); if(el) el.textContent = 'Données du ' + d.maj;} boot(); })
+  .then(d => { DATA = d.items || d; if(d.maj){var el=document.getElementById('maj'); if(el) el.textContent = 'Données du ' + d.maj + ' · ' + DATA.length + ' maisons avec piscine dans les 30 km autour de Brignoles';} boot(); })
   .catch(() => { boot(); });
 if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){});});}
 </script></body></html>
